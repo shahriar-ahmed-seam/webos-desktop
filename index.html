@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebOS — Fake Desktop Interface</title>
+  <link rel="stylesheet" href="css/desktop.css" />
+</head>
+<body>
+  <!-- ==================== OS PICKER SCREEN ==================== -->
+  <div id="os-picker">
+    <div class="picker-header">
+      <div class="picker-logo">WebOS</div>
+      <div class="picker-subtitle">Choose your operating system</div>
+    </div>
+    <div class="picker-grid">
+      <div class="picker-card" data-os="windows">
+        <div class="picker-card-icon">🪟</div>
+        <div class="picker-card-name">Windows 95</div>
+        <div class="picker-card-desc">Classic retro desktop with beveled borders, Start menu &amp; teal wallpaper</div>
+      </div>
+      <div class="picker-card" data-os="macos">
+        <div class="picker-card-icon">🍎</div>
+        <div class="picker-card-name">macOS</div>
+        <div class="picker-card-desc">Clean &amp; elegant with traffic-light buttons, frosted glass &amp; a centered dock</div>
+      </div>
+      <div class="picker-card" data-os="linux">
+        <div class="picker-card-icon">🐧</div>
+        <div class="picker-card-name">Linux</div>
+        <div class="picker-card-desc">Ubuntu-inspired dark theme with orange accents &amp; a top panel</div>
+      </div>
+      <div class="picker-card" data-os="hacker">
+        <div class="picker-card-icon">💀</div>
+        <div class="picker-card-name">HackerOS</div>
+        <div class="picker-card-desc">Sci-fi terminal aesthetic — green phosphor on black with glowing UI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOT SCREEN ==================== -->
+  <div id="boot-screen" class="hidden">
+    <div class="boot-logo">WebOS</div>
+    <div class="boot-progress">
+      <div class="boot-progress-bar"></div>
+    </div>
+    <div class="boot-text">Starting up…</div>
+  </div>
+
+  <!-- ==================== DESKTOP ==================== -->
+  <div id="desktop" class="hidden">
+    <!-- Desktop icon grid -->
+    <div id="desktop-icons"></div>
+
+    <!-- Windows layer -->
+    <div id="windows-layer"></div>
+
+    <!-- Custom context menu (hidden by default) -->
+    <div id="context-menu" class="context-menu hidden"></div>
+
+    <!-- ==================== TASKBAR ==================== -->
+    <div id="taskbar">
+      <button id="start-button">
+        <span class="start-icon">&#9776;</span> Start
+      </button>
+      <div id="start-menu" class="hidden">
+        <div class="start-menu-sidebar">WebOS</div>
+        <div class="start-menu-items" id="start-menu-items"></div>
+      </div>
+      <div id="taskbar-items"></div>
+      <div id="system-tray">
+        <span id="tray-clock"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/state.js"></script>
+  <script src="js/fileSystem.js"></script>
+  <script src="js/contextMenu.js"></script>
+  <script src="js/windowManager.js"></script>
+  <script src="js/taskbar.js"></script>
+  <script src="js/apps/fileExplorer.js"></script>
+  <script src="js/apps/textEditor.js"></script>
+  <script src="js/apps/terminal.js"></script>
+  <script src="js/apps/imageViewer.js"></script>
+  <script src="js/apps/calculator.js"></script>
+  <script src="js/apps/settings.js"></script>
+  <script src="js/apps/aboutSystem.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

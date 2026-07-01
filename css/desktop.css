@@ -1,0 +1,1265 @@
+/* ===================================================================
+   WebOS — Fake Desktop Interface  |  Full CSS Theme (Win-95 inspired)
+   =================================================================== */
+
+/* ---------- Reset & Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Win-95 palette */
+  --bg-desktop:      #008080;
+  --color-surface:   #c0c0c0;
+  --color-dark:      #808080;
+  --color-darker:    #404040;
+  --color-light:     #dfdfdf;
+  --color-white:     #ffffff;
+  --color-black:     #000000;
+  --color-highlight: #000080;
+  --color-highlight-text: #ffffff;
+  --color-titlebar:  #000080;
+  --color-titlebar-inactive: #808080;
+  --color-titlebar-text: #ffffff;
+  --taskbar-height:  40px;
+  --font-system:     'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-mono:       'Consolas', 'Courier New', monospace;
+  --border-raised:   inset -1px -1px 0 var(--color-dark),
+                     inset 1px 1px 0 var(--color-white),
+                     inset -2px -2px 0 var(--color-darker),
+                     inset 2px 2px 0 var(--color-light);
+  --border-sunken:   inset 1px 1px 0 var(--color-dark),
+                     inset -1px -1px 0 var(--color-white),
+                     inset 2px 2px 0 var(--color-darker),
+                     inset -2px -2px 0 var(--color-light);
+  --border-raised-sm: inset -1px -1px 0 var(--color-dark),
+                      inset 1px 1px 0 var(--color-white);
+  --border-sunken-sm: inset 1px 1px 0 var(--color-dark),
+                      inset -1px -1px 0 var(--color-white);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: var(--font-system);
+  font-size: 13px;
+  color: var(--color-black);
+  background: var(--color-black);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden { display: none !important; }
+
+/* ==================== BOOT SCREEN ==================== */
+#boot-screen {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #000;
+  z-index: 99999;
+  color: #c0c0c0;
+  transition: opacity 0.6s ease;
+}
+#boot-screen.fade-out { opacity: 0; }
+
+.boot-logo {
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #ffffff;
+  text-shadow: 0 0 30px rgba(0,128,128,.8);
+  margin-bottom: 40px;
+  animation: pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes pulse { from { opacity: .7; } to { opacity: 1; } }
+
+.boot-progress {
+  width: 320px; height: 22px;
+  background: #222;
+  box-shadow: var(--border-sunken);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.boot-progress-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, #008080 0%, #00cccc 100%);
+  animation: load 2.2s ease-in-out forwards;
+}
+@keyframes load { to { width: 100%; } }
+
+.boot-text {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #888;
+}
+
+/* ==================== DESKTOP ==================== */
+#desktop {
+  position: fixed; inset: 0;
+  background: var(--bg-desktop);
+  overflow: hidden;
+}
+
+/* ---------- Desktop Icons ---------- */
+#desktop-icons {
+  position: absolute;
+  top: 12px; left: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 1;
+}
+.desktop-icon {
+  display: flex; flex-direction: column; align-items: center;
+  width: 76px; padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: center;
+}
+.desktop-icon:hover { background: rgba(255,255,255,.12); }
+.desktop-icon.selected {
+  background: var(--color-highlight);
+  color: var(--color-highlight-text);
+}
+.desktop-icon-img {
+  width: 40px; height: 40px;
+  margin-bottom: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  pointer-events: none;
+}
+.desktop-icon-label {
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0,0,0,.7);
+  word-wrap: break-word;
+  max-width: 72px;
+  pointer-events: none;
+}
+.desktop-icon.selected .desktop-icon-label { text-shadow: none; }
+
+/* ==================== WINDOWS ==================== */
+#windows-layer {
+  position: absolute; inset: 0;
+  bottom: var(--taskbar-height);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.window {
+  position: absolute;
+  min-width: 240px; min-height: 160px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised);
+  display: flex; flex-direction: column;
+  pointer-events: all;
+  transition: none;
+}
+.window.maximized {
+  top: 0 !important; left: 0 !important;
+  width: 100% !important;
+  height: calc(100vh - var(--taskbar-height)) !important;
+  box-shadow: none;
+}
+.window.minimizing {
+  transition: transform .25s ease, opacity .25s ease;
+  transform: scale(.3) translateY(80vh);
+  opacity: 0;
+}
+.window.restoring {
+  transition: transform .25s ease, opacity .25s ease;
+}
+
+/* Title bar */
+.window-titlebar {
+  display: flex; align-items: center;
+  height: 26px; padding: 0 3px;
+  background: linear-gradient(90deg, var(--color-titlebar), #1084d0);
+  color: var(--color-titlebar-text);
+  font-size: 12px; font-weight: 700;
+  cursor: default;
+  flex-shrink: 0;
+}
+.window.inactive .window-titlebar {
+  background: linear-gradient(90deg, var(--color-titlebar-inactive), #b0b0b0);
+}
+.window-titlebar-icon {
+  width: 18px; height: 18px;
+  margin-right: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.window-titlebar-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.window-titlebar-buttons {
+  display: flex; gap: 2px; margin-left: 4px;
+}
+.window-btn {
+  width: 20px; height: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  color: var(--color-black);
+  padding: 0;
+}
+.window-btn:active {
+  box-shadow: var(--border-sunken-sm);
+  padding: 1px 0 0 1px;
+}
+
+/* Menu bar */
+.window-menubar {
+  display: flex; height: 22px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-dark);
+  flex-shrink: 0;
+}
+.window-menu-item {
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.window-menu-item:hover { background: var(--color-highlight); color: var(--color-highlight-text); }
+
+/* Toolbar */
+.window-toolbar {
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px 4px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  flex-shrink: 0;
+}
+.toolbar-btn {
+  padding: 2px 8px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-size: 11px;
+}
+.toolbar-btn:active { box-shadow: var(--border-sunken-sm); }
+.toolbar-address {
+  flex: 1; height: 20px;
+  background: #fff;
+  box-shadow: var(--border-sunken-sm);
+  border: none; padding: 0 4px;
+  font-size: 12px;
+  font-family: var(--font-system);
+}
+
+/* Body */
+.window-body {
+  flex: 1;
+  overflow: auto;
+  background: #ffffff;
+  box-shadow: var(--border-sunken);
+  margin: 2px;
+  position: relative;
+}
+.window-body.surface { background: var(--color-surface); box-shadow: none; }
+
+/* Status bar */
+.window-statusbar {
+  height: 22px; padding: 0 6px;
+  display: flex; align-items: center;
+  background: var(--color-surface);
+  box-shadow: var(--border-sunken-sm);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* Resize handles */
+.resize-handle {
+  position: absolute;
+}
+.resize-handle.n  { top: -4px; left: 4px; right: 4px; height: 8px; cursor: n-resize; }
+.resize-handle.s  { bottom: -4px; left: 4px; right: 4px; height: 8px; cursor: s-resize; }
+.resize-handle.e  { right: -4px; top: 4px; bottom: 4px; width: 8px; cursor: e-resize; }
+.resize-handle.w  { left: -4px; top: 4px; bottom: 4px; width: 8px; cursor: w-resize; }
+.resize-handle.ne { top: -4px; right: -4px; width: 12px; height: 12px; cursor: ne-resize; }
+.resize-handle.nw { top: -4px; left: -4px; width: 12px; height: 12px; cursor: nw-resize; }
+.resize-handle.se { bottom: -4px; right: -4px; width: 12px; height: 12px; cursor: se-resize; }
+.resize-handle.sw { bottom: -4px; left: -4px; width: 12px; height: 12px; cursor: sw-resize; }
+
+/* ==================== CONTEXT MENU ==================== */
+.context-menu {
+  position: fixed;
+  min-width: 180px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised), 2px 2px 6px rgba(0,0,0,.25);
+  padding: 2px;
+  z-index: 99990;
+}
+.context-menu-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 24px 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.context-menu-item:hover {
+  background: var(--color-highlight);
+  color: var(--color-highlight-text);
+}
+.context-menu-item.disabled {
+  color: var(--color-dark);
+  pointer-events: none;
+}
+.context-menu-separator {
+  height: 1px;
+  margin: 3px 2px;
+  background: var(--color-dark);
+  border-bottom: 1px solid var(--color-white);
+}
+.context-menu-item-icon { width: 16px; text-align: center; font-size: 13px; }
+.context-menu-item-shortcut { margin-left: auto; color: var(--color-dark); font-size: 11px; }
+
+/* ==================== TASKBAR ==================== */
+#taskbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--taskbar-height);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 var(--color-white);
+  display: flex; align-items: center;
+  padding: 2px 4px;
+  z-index: 99980;
+}
+
+#start-button {
+  display: flex; align-items: center; gap: 4px;
+  height: 32px; padding: 0 10px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-size: 13px; font-weight: 700;
+  font-family: var(--font-system);
+}
+#start-button:active, #start-button.active {
+  box-shadow: var(--border-sunken-sm);
+  padding: 1px 9px 0 11px;
+}
+.start-icon { font-size: 16px; }
+
+/* Start Menu */
+#start-menu {
+  position: fixed;
+  bottom: var(--taskbar-height);
+  left: 4px;
+  width: 240px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised), 3px 3px 8px rgba(0,0,0,.35);
+  display: flex;
+  z-index: 99985;
+}
+.start-menu-sidebar {
+  width: 28px;
+  background: linear-gradient(to top, #000080, #1084d0);
+  color: #fff;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 18px; font-weight: 700;
+  letter-spacing: 3px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 0;
+}
+.start-menu-items {
+  flex: 1; padding: 4px 0;
+}
+.start-menu-entry {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.start-menu-entry:hover {
+  background: var(--color-highlight);
+  color: var(--color-highlight-text);
+}
+.start-menu-entry-icon { font-size: 22px; width: 28px; text-align: center; }
+.start-menu-separator {
+  height: 1px; margin: 3px 4px;
+  background: var(--color-dark);
+  border-bottom: 1px solid var(--color-white);
+}
+
+/* Taskbar items */
+#taskbar-items {
+  flex: 1; display: flex; gap: 2px;
+  margin: 0 4px;
+  overflow: hidden;
+}
+.taskbar-item {
+  display: flex; align-items: center; gap: 4px;
+  height: 28px; min-width: 0;
+  max-width: 180px; padding: 0 8px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-system);
+}
+.taskbar-item.active {
+  box-shadow: var(--border-sunken-sm);
+  background: #ddd;
+  font-weight: 700;
+}
+.taskbar-item-icon { font-size: 14px; flex-shrink: 0; }
+
+/* System tray */
+#system-tray {
+  display: flex; align-items: center; gap: 8px;
+  height: 28px; padding: 0 8px;
+  box-shadow: var(--border-sunken-sm);
+  font-size: 12px;
+}
+#tray-clock { white-space: nowrap; }
+
+/* ==================== FILE EXPLORER STYLES ==================== */
+.explorer-container {
+  display: flex; height: 100%; font-size: 12px;
+}
+.explorer-sidebar {
+  width: 170px; min-width: 120px;
+  background: #fff;
+  border-right: 1px solid var(--color-dark);
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.explorer-sidebar-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.explorer-sidebar-item:hover { background: var(--color-highlight); color: var(--color-highlight-text); }
+.explorer-sidebar-item.active { background: var(--color-highlight); color: var(--color-highlight-text); }
+.explorer-sidebar-icon { font-size: 15px; }
+.explorer-main {
+  flex: 1; overflow-y: auto; padding: 8px;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px;
+}
+.explorer-item {
+  display: flex; flex-direction: column; align-items: center;
+  width: 80px; padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: center;
+}
+.explorer-item:hover { background: rgba(0,0,128,.08); }
+.explorer-item.selected { background: var(--color-highlight); color: var(--color-highlight-text); }
+.explorer-item-icon { font-size: 32px; margin-bottom: 2px; pointer-events: none; }
+.explorer-item-name { font-size: 11px; word-break: break-word; pointer-events: none; }
+
+/* ==================== TEXT EDITOR STYLES ==================== */
+.text-editor-content {
+  width: 100%; height: 100%;
+  border: none; outline: none;
+  resize: none; padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: #fff;
+  color: #000;
+}
+
+/* ==================== TERMINAL STYLES ==================== */
+.terminal-container {
+  width: 100%; height: 100%;
+  background: #0c0c0c;
+  color: #00ff00;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 6px 8px;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.terminal-output {
+  white-space: pre-wrap;
+  word-break: break-all;
+  flex: 1;
+}
+.terminal-input-line {
+  display: flex; align-items: center;
+}
+.terminal-prompt {
+  color: #00ff00;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none; outline: none;
+  color: #00ff00;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  caret-color: #00ff00;
+}
+
+/* ==================== CALCULATOR STYLES ==================== */
+.calc-container {
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--color-surface); padding: 4px;
+}
+.calc-display {
+  background: #d0e8d0;
+  box-shadow: var(--border-sunken-sm);
+  text-align: right;
+  font-size: 22px;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  min-height: 36px;
+  overflow: hidden;
+}
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px; flex: 1;
+}
+.calc-btn {
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-size: 15px; font-weight: 700;
+  font-family: var(--font-system);
+}
+.calc-btn:active { box-shadow: var(--border-sunken-sm); }
+.calc-btn.op { background: #e0d8c8; }
+.calc-btn.eq { background: #c8d0e8; }
+
+/* ==================== IMAGE VIEWER ==================== */
+.image-viewer {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%;
+  background: #222;
+}
+.image-viewer img {
+  max-width: 100%; max-height: 100%;
+  object-fit: contain;
+}
+.image-placeholder {
+  color: #888; font-size: 14px;
+}
+
+/* ==================== SETTINGS ==================== */
+.settings-container {
+  padding: 16px; font-size: 13px;
+}
+.settings-group {
+  margin-bottom: 16px;
+}
+.settings-group-title {
+  font-weight: 700; margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-dark);
+  padding-bottom: 4px;
+}
+.settings-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px;
+}
+.settings-row label { min-width: 120px; }
+.color-swatch {
+  width: 60px; height: 24px;
+  box-shadow: var(--border-sunken-sm);
+  border: none; cursor: pointer;
+}
+.settings-btn {
+  padding: 4px 16px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+.settings-btn:active { box-shadow: var(--border-sunken-sm); }
+
+/* ==================== ABOUT DIALOG ==================== */
+.about-container {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; padding: 24px;
+  background: var(--color-surface);
+  text-align: center;
+}
+.about-logo { font-size: 48px; font-weight: 700; margin-bottom: 8px; color: var(--color-titlebar); }
+.about-version { font-size: 13px; color: var(--color-dark); margin-bottom: 16px; }
+.about-text { font-size: 12px; line-height: 1.6; max-width: 320px; }
+
+/* ==================== SCROLLBAR STYLING ==================== */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: var(--color-surface); box-shadow: var(--border-sunken-sm); }
+::-webkit-scrollbar-thumb { background: var(--color-surface); box-shadow: var(--border-raised-sm); }
+::-webkit-scrollbar-button { background: var(--color-surface); box-shadow: var(--border-raised-sm); height: 16px; width: 16px; }
+
+/* ==================== SELECTION RECTANGLE ==================== */
+.selection-rect {
+  position: absolute;
+  border: 1px dotted #fff;
+  background: rgba(0,0,128,.15);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ==================== DIALOG / MESSAGE BOX ==================== */
+.dialog-overlay {
+  position: fixed; inset: 0;
+  background: transparent;
+  z-index: 99995;
+  display: flex; align-items: center; justify-content: center;
+}
+.dialog-box {
+  background: var(--color-surface);
+  box-shadow: var(--border-raised), 4px 4px 10px rgba(0,0,0,.3);
+  min-width: 300px; max-width: 420px;
+  display: flex; flex-direction: column;
+}
+.dialog-titlebar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 26px; padding: 0 4px;
+  background: linear-gradient(90deg, var(--color-titlebar), #1084d0);
+  color: var(--color-titlebar-text);
+  font-size: 12px; font-weight: 700;
+}
+.dialog-body {
+  padding: 16px 20px;
+  display: flex; align-items: flex-start; gap: 16px;
+  font-size: 13px;
+}
+.dialog-icon { font-size: 32px; }
+.dialog-footer {
+  display: flex; justify-content: center; gap: 8px;
+  padding: 8px 16px 14px;
+}
+.dialog-btn {
+  min-width: 75px; padding: 4px 12px;
+  background: var(--color-surface);
+  box-shadow: var(--border-raised-sm);
+  border: none; cursor: pointer;
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+.dialog-btn:active { box-shadow: var(--border-sunken-sm); }
+.dialog-btn:focus { outline: 1px dotted #000; outline-offset: -4px; }
+
+/* ===================================================================
+   OS PICKER SCREEN
+   =================================================================== */
+#os-picker {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0a0a2e 0%, #16213e 40%, #0f3460 100%);
+  z-index: 100000;
+  color: #fff;
+  transition: opacity .5s ease;
+}
+#os-picker.fade-out { opacity: 0; pointer-events: none; }
+
+.picker-header { text-align: center; margin-bottom: 48px; }
+.picker-logo {
+  font-size: 52px; font-weight: 800;
+  letter-spacing: 6px;
+  background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.picker-subtitle {
+  font-size: 16px; color: rgba(255,255,255,.55);
+  letter-spacing: 1px;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 200px);
+  gap: 24px;
+}
+@media (max-width: 920px) {
+  .picker-grid { grid-template-columns: repeat(2, 200px); }
+}
+
+.picker-card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+}
+.picker-card:hover {
+  transform: translateY(-6px);
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.3);
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+}
+.picker-card:active { transform: translateY(-2px); }
+
+.picker-card-icon { font-size: 52px; margin-bottom: 12px; }
+.picker-card-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.picker-card-desc { font-size: 12px; color: rgba(255,255,255,.5); line-height: 1.5; }
+
+/* Highlight ring on selection */
+.picker-card.selected {
+  border-color: #3a7bd5;
+  box-shadow: 0 0 0 3px rgba(58,123,213,.5), 0 12px 40px rgba(0,0,0,.4);
+}
+
+/* ===================================================================
+   macOS THEME OVERRIDES
+   =================================================================== */
+body.os-macos {
+  --bg-desktop:      #1e1e3f;
+  --color-surface:   #f5f5f7;
+  --color-dark:      #c8c8cc;
+  --color-darker:    #a0a0a5;
+  --color-light:     #fafafa;
+  --color-white:     #ffffff;
+  --color-black:     #1d1d1f;
+  --color-highlight: #0071e3;
+  --color-highlight-text: #ffffff;
+  --color-titlebar:  #e8e8ed;
+  --color-titlebar-inactive: #f4f4f6;
+  --color-titlebar-text: #1d1d1f;
+  --border-raised:   none;
+  --border-sunken:   none;
+  --border-raised-sm: none;
+  --border-sunken-sm: none;
+  --font-system:     -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
+body.os-macos #desktop {
+  background: linear-gradient(135deg, #1a1a4e 0%, #2d1b69 35%, #6c3483 100%);
+}
+
+/* Window chrome — macOS */
+body.os-macos .window {
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.15);
+  overflow: hidden;
+}
+body.os-macos .window.maximized { border-radius: 0; height: 100vh !important; }
+body.os-macos .window-titlebar {
+  background: linear-gradient(180deg, #e8e8ed 0%, #d8d8dd 100%);
+  color: #1d1d1f;
+  height: 30px;
+  justify-content: center;
+  position: relative;
+  border-bottom: 1px solid #c8c8cc;
+}
+body.os-macos .window.inactive .window-titlebar {
+  background: #f4f4f6;
+}
+body.os-macos .window-titlebar-icon { display: none; }
+body.os-macos .window-titlebar-text {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Traffic light buttons — positioned left */
+body.os-macos .window-titlebar-buttons {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; gap: 6px;
+  margin: 0;
+}
+body.os-macos .window-btn {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  box-shadow: none;
+  font-size: 0;        /* hide default text */
+  border: none;
+  position: relative;
+}
+body.os-macos .window-btn:active { padding: 0; }
+body.os-macos .window-btn::after { font-size: 8px; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+body.os-macos .window-btn.mac-close  { background: #ff5f57; }
+body.os-macos .window-btn.mac-min    { background: #febc2e; }
+body.os-macos .window-btn.mac-max    { background: #28c840; }
+body.os-macos .window-titlebar-buttons:hover .window-btn.mac-close::after  { content: '×'; color: #4d0000; }
+body.os-macos .window-titlebar-buttons:hover .window-btn.mac-min::after    { content: '−'; color: #7a5600; }
+body.os-macos .window-titlebar-buttons:hover .window-btn.mac-max::after    { content: '+'; color: #006500; }
+body.os-macos .window.inactive .window-btn { background: #d5d5da; }
+
+body.os-macos .window-body {
+  box-shadow: none;
+  margin: 0;
+  border-radius: 0;
+}
+body.os-macos .window-menubar {
+  background: #f5f5f7;
+  border-bottom: 1px solid #d8d8dd;
+}
+body.os-macos .window-statusbar {
+  background: #f5f5f7;
+  box-shadow: none;
+  border-top: 1px solid #d8d8dd;
+}
+body.os-macos .window-toolbar {
+  background: #f5f5f7; box-shadow: none; border-bottom: 1px solid #d8d8dd;
+}
+body.os-macos .toolbar-btn {
+  box-shadow: none; background: #e8e8ed; border-radius: 5px;
+}
+body.os-macos .toolbar-address {
+  box-shadow: none; border: 1px solid #d0d0d5; border-radius: 5px;
+}
+
+/* Taskbar → Dock (macOS) */
+body.os-macos #taskbar {
+  left: 50%; transform: translateX(-50%);
+  right: auto;
+  bottom: 8px;
+  width: auto;
+  max-width: 90vw;
+  height: auto;
+  min-height: 56px;
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 18px;
+  padding: 4px 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(255,255,255,.15);
+  gap: 2px;
+}
+body.os-macos #start-button {
+  background: transparent; box-shadow: none;
+  font-weight: 400; font-size: 22px; color: #fff;
+  padding: 4px 8px; min-width: 0;
+}
+body.os-macos #start-button:active,
+body.os-macos #start-button.active { box-shadow: none; padding: 4px 8px; background: rgba(255,255,255,.15); border-radius: 10px; }
+body.os-macos .start-icon { font-size: 22px; }
+body.os-macos #start-button span:last-child { display: none; } /* hide "Start" text */
+
+body.os-macos #start-menu {
+  bottom: 72px; left: 50%; transform: translateX(-50%);
+  border-radius: 12px;
+  background: rgba(40,40,50,.85);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 12px 48px rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.15);
+  color: #fff;
+}
+body.os-macos .start-menu-sidebar { display: none; }
+body.os-macos .start-menu-entry { border-radius: 6px; }
+body.os-macos .start-menu-entry:hover { background: rgba(255,255,255,.15); color: #fff; }
+body.os-macos .start-menu-separator { background: rgba(255,255,255,.12); border-bottom: none; }
+
+body.os-macos .taskbar-item {
+  background: transparent; box-shadow: none;
+  flex-direction: column; align-items: center;
+  padding: 4px 6px; height: auto; max-width: 54px;
+  font-size: 0;   /* hide text in dock  */
+  border-radius: 10px;
+  transition: transform .15s;
+}
+body.os-macos .taskbar-item:hover { transform: scale(1.25) translateY(-4px); background: rgba(255,255,255,.1); }
+body.os-macos .taskbar-item.active { background: transparent; box-shadow: none; font-weight: 400; }
+body.os-macos .taskbar-item.active::after {
+  content: ''; display: block;
+  width: 4px; height: 4px;
+  background: #fff; border-radius: 50%;
+  margin-top: 2px;
+}
+body.os-macos .taskbar-item-icon { font-size: 28px; }
+
+body.os-macos #system-tray { display: none; }
+
+/* Context menu — macOS */
+body.os-macos .context-menu {
+  border-radius: 8px;
+  background: rgba(40,40,50,.88);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.12);
+  padding: 4px;
+  color: #fff;
+}
+body.os-macos .context-menu-item { border-radius: 5px; }
+body.os-macos .context-menu-item:hover { background: #0071e3; color: #fff; }
+body.os-macos .context-menu-separator { background: rgba(255,255,255,.12); border-bottom: none; }
+body.os-macos .context-menu-item-shortcut { color: rgba(255,255,255,.4); }
+
+/* Desktop icons — macOS */
+body.os-macos .desktop-icon-label { text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+body.os-macos .desktop-icon.selected { background: rgba(0,113,227,.35); border-radius: 8px; }
+
+/* Scrollbars — macOS */
+body.os-macos ::-webkit-scrollbar { width: 8px; height: 8px; }
+body.os-macos ::-webkit-scrollbar-track { background: transparent; box-shadow: none; }
+body.os-macos ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.2); border-radius: 4px; box-shadow: none; }
+body.os-macos ::-webkit-scrollbar-button { display: none; }
+
+/* ===================================================================
+   LINUX (Ubuntu) THEME OVERRIDES
+   =================================================================== */
+body.os-linux {
+  --bg-desktop:      #2c001e;
+  --color-surface:   #2d2d2d;
+  --color-dark:      #1a1a1a;
+  --color-darker:    #111111;
+  --color-light:     #3d3d3d;
+  --color-white:     #4d4d4d;
+  --color-black:     #f0f0f0;
+  --color-highlight: #e95420;
+  --color-highlight-text: #ffffff;
+  --color-titlebar:  #2d2d2d;
+  --color-titlebar-inactive: #3d3d3d;
+  --color-titlebar-text: #f0f0f0;
+  --border-raised:   none;
+  --border-sunken:   none;
+  --border-raised-sm: none;
+  --border-sunken-sm: none;
+  --font-system:     'Ubuntu', 'Noto Sans', 'Segoe UI', sans-serif;
+}
+
+body.os-linux #desktop {
+  background: linear-gradient(160deg, #2c001e 0%, #44154c 50%, #772953 100%);
+}
+
+body.os-linux .window {
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.06);
+  overflow: hidden;
+}
+body.os-linux .window.maximized {
+  border-radius: 0;
+  top: var(--taskbar-height) !important;
+  height: calc(100vh - var(--taskbar-height)) !important;
+}
+body.os-linux .window-titlebar {
+  background: #2d2d2d;
+  color: #f0f0f0;
+  height: 32px;
+  border-bottom: 1px solid #1a1a1a;
+}
+body.os-linux .window.inactive .window-titlebar { background: #3d3d3d; }
+body.os-linux .window-btn {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  box-shadow: none;
+  background: #4d4d4d;
+  font-size: 9px; color: #ccc;
+  border: none;
+}
+body.os-linux .window-btn:hover { background: #e95420; color: #fff; }
+body.os-linux .window-btn:active { padding: 0; box-shadow: none; }
+
+body.os-linux .window-body { box-shadow: none; margin: 0; background: #fafafa; color: #333; }
+body.os-linux .window-menubar { background: #2d2d2d; border-bottom: 1px solid #1a1a1a; color: #ddd; }
+body.os-linux .window-menu-item:hover { background: #e95420; color: #fff; }
+body.os-linux .window-statusbar { background: #2d2d2d; color: #aaa; box-shadow: none; border-top: 1px solid #1a1a1a; }
+body.os-linux .window-toolbar { background: #353535; box-shadow: none; border-bottom: 1px solid #1a1a1a; }
+body.os-linux .toolbar-btn { background: #444; box-shadow: none; color: #ddd; border-radius: 4px; }
+body.os-linux .toolbar-address { background: #222; box-shadow: none; color: #eee; border: 1px solid #555; border-radius: 4px; }
+
+/* Taskbar — top panel + bottom panel */
+body.os-linux #taskbar {
+  top: 0; bottom: auto;
+  background: #2d2d2d;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+body.os-linux #start-button {
+  background: transparent; box-shadow: none; color: #f0f0f0;
+}
+body.os-linux #start-button:active,
+body.os-linux #start-button.active { box-shadow: none; background: rgba(255,255,255,.1); padding: 0 10px; }
+body.os-linux #start-menu {
+  top: var(--taskbar-height); bottom: auto; left: 4px;
+  background: #2d2d2d;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  color: #f0f0f0;
+}
+body.os-linux .start-menu-sidebar { background: linear-gradient(to top, #e95420, #f0773c); }
+body.os-linux .start-menu-entry:hover { background: #e95420; }
+body.os-linux .start-menu-separator { background: rgba(255,255,255,.08); border-bottom: none; }
+body.os-linux .taskbar-item {
+  background: transparent; box-shadow: none; color: #ddd;
+  border-radius: 4px;
+}
+body.os-linux .taskbar-item:hover { background: rgba(255,255,255,.1); }
+body.os-linux .taskbar-item.active { background: rgba(233,84,32,.3); box-shadow: none; }
+body.os-linux #system-tray { box-shadow: none; color: #ccc; }
+
+/* Desktop icons — Linux */
+body.os-linux .desktop-icon.selected { background: rgba(233,84,32,.35); border-radius: 6px; }
+body.os-linux .desktop-icon-label { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+
+/* Context menu — Linux */
+body.os-linux .context-menu {
+  background: #2d2d2d; border: 1px solid rgba(255,255,255,.08);
+  border-radius: 6px; color: #f0f0f0;
+  box-shadow: 0 4px 18px rgba(0,0,0,.4);
+}
+body.os-linux .context-menu-item { border-radius: 4px; }
+body.os-linux .context-menu-item:hover { background: #e95420; color: #fff; }
+body.os-linux .context-menu-separator { background: rgba(255,255,255,.08); border-bottom: none; }
+body.os-linux .context-menu-item-shortcut { color: #888; }
+
+/* Adjust window layer for top taskbar */
+body.os-linux #windows-layer { top: var(--taskbar-height); bottom: 0; }
+body.os-linux #desktop-icons { top: 52px; }
+
+/* Scrollbars — Linux */
+body.os-linux ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.os-linux ::-webkit-scrollbar-track { background: #1a1a1a; box-shadow: none; }
+body.os-linux ::-webkit-scrollbar-thumb { background: #555; border-radius: 5px; box-shadow: none; }
+body.os-linux ::-webkit-scrollbar-button { display: none; }
+
+/* ===================================================================
+   HACKER OS THEME OVERRIDES
+   =================================================================== */
+body.os-hacker {
+  --bg-desktop:      #0a0a0a;
+  --color-surface:   #0d0d0d;
+  --color-dark:      #001a00;
+  --color-darker:    #000;
+  --color-light:     #0f1f0f;
+  --color-white:     #002200;
+  --color-black:     #00ff41;
+  --color-highlight: #00ff41;
+  --color-highlight-text: #000;
+  --color-titlebar:  #0a0a0a;
+  --color-titlebar-inactive: #0d0d0d;
+  --color-titlebar-text: #00ff41;
+  --border-raised:   none;
+  --border-sunken:   none;
+  --border-raised-sm: none;
+  --border-sunken-sm: none;
+  --font-system:     'Fira Code', 'Consolas', 'Courier New', monospace;
+  --font-mono:       'Fira Code', 'Consolas', 'Courier New', monospace;
+}
+
+body.os-hacker #desktop {
+  background: #0a0a0a;
+  /* Subtle matrix-style rain created with CSS */
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,65,.02) 2px, rgba(0,255,65,.02) 4px);
+}
+
+body.os-hacker .window {
+  border: 1px solid rgba(0,255,65,.25);
+  border-radius: 0;
+  box-shadow: 0 0 15px rgba(0,255,65,.1), inset 0 0 30px rgba(0,255,65,.02);
+  overflow: hidden;
+}
+body.os-hacker .window.maximized { border: none; }
+body.os-hacker .window-titlebar {
+  background: #0a0a0a;
+  color: #00ff41;
+  border-bottom: 1px solid rgba(0,255,65,.2);
+  height: 28px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+body.os-hacker .window.inactive .window-titlebar { background: #0d0d0d; color: #006618; }
+body.os-hacker .window-titlebar-text { font-weight: 400; }
+body.os-hacker .window-btn {
+  width: 18px; height: 16px;
+  background: transparent;
+  box-shadow: none;
+  color: #00ff41;
+  border: 1px solid rgba(0,255,65,.3);
+  font-size: 10px;
+  border-radius: 0;
+}
+body.os-hacker .window-btn:hover { background: rgba(0,255,65,.15); }
+body.os-hacker .window-btn:active { padding: 0; box-shadow: none; background: rgba(0,255,65,.25); }
+
+body.os-hacker .window-body {
+  background: #0a0a0a;
+  color: #00ff41;
+  box-shadow: none;
+  margin: 0;
+  font-family: var(--font-mono);
+}
+body.os-hacker .window-body.surface { background: #0a0a0a; }
+body.os-hacker .window-menubar {
+  background: #0a0a0a; border-bottom: 1px solid rgba(0,255,65,.15); color: #00ff41;
+}
+body.os-hacker .window-menu-item:hover { background: #00ff41; color: #000; }
+body.os-hacker .window-statusbar {
+  background: #0a0a0a; color: #006618; border-top: 1px solid rgba(0,255,65,.15); box-shadow: none;
+}
+body.os-hacker .window-toolbar {
+  background: #0a0a0a; box-shadow: none; border-bottom: 1px solid rgba(0,255,65,.15);
+}
+body.os-hacker .toolbar-btn {
+  background: transparent; box-shadow: none; color: #00ff41;
+  border: 1px solid rgba(0,255,65,.25); border-radius: 0;
+}
+body.os-hacker .toolbar-address {
+  background: #000; box-shadow: none; color: #00ff41;
+  border: 1px solid rgba(0,255,65,.25); border-radius: 0;
+}
+
+/* Taskbar — hacker */
+body.os-hacker #taskbar {
+  background: #0a0a0a;
+  border-top: 1px solid rgba(0,255,65,.2);
+  box-shadow: 0 -2px 12px rgba(0,255,65,.06);
+}
+body.os-hacker #start-button {
+  background: transparent; box-shadow: none;
+  color: #00ff41; border: 1px solid rgba(0,255,65,.3);
+  font-family: var(--font-mono); font-weight: 400;
+}
+body.os-hacker #start-button:active,
+body.os-hacker #start-button.active { box-shadow: none; background: rgba(0,255,65,.1); padding: 0 10px; }
+body.os-hacker #start-menu {
+  background: #0a0a0a; border: 1px solid rgba(0,255,65,.25);
+  border-radius: 0;
+  box-shadow: 0 0 20px rgba(0,255,65,.1);
+  color: #00ff41;
+}
+body.os-hacker .start-menu-sidebar {
+  background: linear-gradient(to top, #001a00, #003300);
+  color: #00ff41;
+}
+body.os-hacker .start-menu-entry { font-family: var(--font-mono); }
+body.os-hacker .start-menu-entry:hover { background: #00ff41; color: #000; }
+body.os-hacker .start-menu-separator { background: rgba(0,255,65,.15); border-bottom: none; }
+
+body.os-hacker .taskbar-item {
+  background: transparent; box-shadow: none;
+  border: 1px solid rgba(0,255,65,.15);
+  color: #00ff41;
+  font-family: var(--font-mono);
+}
+body.os-hacker .taskbar-item.active { background: rgba(0,255,65,.1); box-shadow: none; border-color: rgba(0,255,65,.35); }
+body.os-hacker #system-tray {
+  box-shadow: none; color: #00ff41; border: 1px solid rgba(0,255,65,.15);
+  font-family: var(--font-mono);
+}
+
+/* Desktop icons — Hacker */
+body.os-hacker .desktop-icon-label { color: #00ff41; text-shadow: 0 0 8px rgba(0,255,65,.5); font-family: var(--font-mono); font-size: 10px; }
+body.os-hacker .desktop-icon.selected { background: rgba(0,255,65,.12); }
+
+/* Context menu — Hacker */
+body.os-hacker .context-menu {
+  background: #0a0a0a; border: 1px solid rgba(0,255,65,.25);
+  border-radius: 0; color: #00ff41;
+  box-shadow: 0 0 16px rgba(0,255,65,.1);
+  font-family: var(--font-mono);
+}
+body.os-hacker .context-menu-item:hover { background: #00ff41; color: #000; }
+body.os-hacker .context-menu-separator { background: rgba(0,255,65,.15); border-bottom: none; }
+body.os-hacker .context-menu-item-shortcut { color: #006618; }
+
+/* Hacker explorer overrides */
+body.os-hacker .explorer-sidebar { background: #0d0d0d; border-right: 1px solid rgba(0,255,65,.15); color: #00ff41; }
+body.os-hacker .explorer-sidebar-item:hover,
+body.os-hacker .explorer-sidebar-item.active { background: #00ff41; color: #000; }
+body.os-hacker .explorer-main { color: #00ff41; }
+body.os-hacker .explorer-item:hover { background: rgba(0,255,65,.08); }
+body.os-hacker .explorer-item.selected { background: #00ff41; color: #000; }
+
+/* Hacker text editor */
+body.os-hacker .text-editor-content { background: #0a0a0a; color: #00ff41; caret-color: #00ff41; }
+
+/* Hacker calculator */
+body.os-hacker .calc-container { background: #0a0a0a; }
+body.os-hacker .calc-display { background: #000; color: #00ff41; box-shadow: none; border: 1px solid rgba(0,255,65,.2); }
+body.os-hacker .calc-btn { background: #0d0d0d; color: #00ff41; box-shadow: none; border: 1px solid rgba(0,255,65,.15); }
+body.os-hacker .calc-btn:hover { background: rgba(0,255,65,.1); }
+body.os-hacker .calc-btn.op { background: #001a00; }
+body.os-hacker .calc-btn.eq { background: rgba(0,255,65,.15); }
+
+/* Linux explorer overrides */
+body.os-linux .explorer-sidebar { background: #353535; border-right: 1px solid #1a1a1a; color: #ddd; }
+body.os-linux .explorer-sidebar-item:hover,
+body.os-linux .explorer-sidebar-item.active { background: #e95420; color: #fff; }
+
+/* macOS explorer overrides */
+body.os-macos .explorer-sidebar { background: rgba(240,240,245,.95); border-right: 1px solid #d8d8dd; }
+body.os-macos .explorer-sidebar-item:hover,
+body.os-macos .explorer-sidebar-item.active { background: #0071e3; color: #fff; border-radius: 5px; }
+
+/* Hacker settings */
+body.os-hacker .settings-container { color: #00ff41; }
+body.os-hacker .settings-group-title { border-bottom-color: rgba(0,255,65,.2); }
+body.os-hacker .settings-btn { background: #0d0d0d; color: #00ff41; border: 1px solid rgba(0,255,65,.2); box-shadow: none; }
+body.os-hacker .about-container { background: #0a0a0a; }
+body.os-hacker .about-logo { color: #00ff41; }
+body.os-hacker .about-version { color: #006618; }
+body.os-hacker .about-text { color: #00ff41; }
+
+/* Hacker scrollbar */
+body.os-hacker ::-webkit-scrollbar { width: 8px; height: 8px; }
+body.os-hacker ::-webkit-scrollbar-track { background: #0a0a0a; box-shadow: none; }
+body.os-hacker ::-webkit-scrollbar-thumb { background: #003300; box-shadow: none; }
+body.os-hacker ::-webkit-scrollbar-button { display: none; }
+
+/* Hacker glow animation on active window */
+body.os-hacker .window:not(.inactive) {
+  animation: hackerGlow 2s ease-in-out infinite alternate;
+}
+@keyframes hackerGlow {
+  from { box-shadow: 0 0 15px rgba(0,255,65,.1), inset 0 0 30px rgba(0,255,65,.02); }
+  to   { box-shadow: 0 0 25px rgba(0,255,65,.18), inset 0 0 30px rgba(0,255,65,.04); }
+}
+
+/* ===================================================================
+   BOOT SCREEN PER-OS OVERRIDES
+   =================================================================== */
+body.os-macos #boot-screen {
+  background: #000;
+}
+body.os-macos .boot-logo {
+  font-size: 64px; text-shadow: none;
+  color: #fff;
+}
+body.os-macos .boot-logo::before { content: ''; display: block; font-size: 72px; margin-bottom: 12px; }
+body.os-macos .boot-progress {
+  width: 240px; height: 6px; border-radius: 3px;
+  background: #333; box-shadow: none;
+}
+body.os-macos .boot-progress-bar {
+  border-radius: 3px;
+  background: #fff;
+}
+body.os-macos .boot-text { color: #666; }
+
+body.os-linux #boot-screen { background: #2c001e; }
+body.os-linux .boot-logo {
+  color: #fff; text-shadow: none;
+  font-size: 48px;
+}
+body.os-linux .boot-logo::before { content: '🐧 '; }
+body.os-linux .boot-progress { background: #1a1a1a; box-shadow: none; }
+body.os-linux .boot-progress-bar { background: linear-gradient(90deg, #e95420, #f0773c); }
+body.os-linux .boot-text { color: #e95420; }
+
+body.os-hacker #boot-screen { background: #000; }
+body.os-hacker .boot-logo {
+  color: #00ff41;
+  text-shadow: 0 0 20px rgba(0,255,65,.6), 0 0 60px rgba(0,255,65,.3);
+  font-family: 'Fira Code', 'Consolas', monospace;
+  letter-spacing: 8px;
+}
+body.os-hacker .boot-progress { background: #001a00; box-shadow: none; border: 1px solid rgba(0,255,65,.2); }
+body.os-hacker .boot-progress-bar { background: #00ff41; box-shadow: 0 0 10px rgba(0,255,65,.5); }
+body.os-hacker .boot-text { color: #006618; font-family: 'Fira Code', monospace; }
+
+/* Scanlines overlay for hacker OS */
+body.os-hacker #desktop::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent, transparent 1px,
+    rgba(0,255,65,.03) 1px, rgba(0,255,65,.03) 2px
+  );
+  pointer-events: none;
+  z-index: 99970;
+}
